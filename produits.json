@@ -1,58 +1,59 @@
 {
   "version": 1,
-  "updatedAt": 1796472442841,
+  "updatedAt": 1796472924003,
   "products": [
     {
       "id": "nem",
       "name": "Nem",
+      "emoji": "🌯",
       "options": [
         {
           "id": "o0",
           "label": "",
           "price": 100
         }
-      ],
-      "emoji": "🌯"
+      ]
     },
     {
       "id": "samoussa",
       "name": "Gros samoussa",
+      "emoji": "🥟",
       "options": [
         {
           "id": "o0",
           "label": "",
           "price": 120
         }
-      ],
-      "emoji": "🥟"
+      ]
     },
     {
       "id": "brochette",
       "name": "Brochette de poulet à la citronnelle",
+      "emoji": "🍢",
       "options": [
         {
           "id": "o0",
           "label": "",
           "price": 140
         }
-      ],
-      "emoji": "🍢"
+      ]
     },
     {
       "id": "rouleau",
       "name": "Rouleau de printemps",
+      "emoji": "🥬",
       "options": [
         {
           "id": "o0",
           "label": "",
           "price": 250
         }
-      ],
-      "emoji": "🥬"
+      ]
     },
     {
       "id": "ravioli",
       "name": "Ravioli crevette",
+      "emoji": "🍥",
       "options": [
         {
           "id": "o0",
@@ -63,48 +64,48 @@
             "price": 250
           }
         }
-      ],
-      "emoji": "🥟"
+      ]
     },
     {
       "id": "tempura",
       "name": "Crevette tempura",
+      "emoji": "🍤",
       "options": [
         {
           "id": "o0",
           "label": "",
           "price": 80
         }
-      ],
-      "emoji": "🍤"
+      ]
     },
     {
       "id": "crevail",
       "name": "Crevette ail et beurre",
+      "emoji": "🦐",
       "options": [
         {
           "id": "o0",
           "label": "",
           "price": 90
         }
-      ],
-      "emoji": "🦐"
+      ]
     },
     {
       "id": "tamarin",
       "name": "Poulet au tamarin",
+      "emoji": "🍗",
       "options": [
         {
           "id": "o0",
           "label": "pièce",
           "price": 100
         }
-      ],
-      "emoji": "🍖"
+      ]
     },
     {
       "id": "saute",
       "name": "Barquette nouilles/riz",
+      "emoji": "🥡",
       "options": [
         {
           "id": "o0",
@@ -121,80 +122,79 @@
           "label": "Grand",
           "price": 670
         }
-      ],
-      "emoji": "🍜"
+      ]
     },
     {
       "id": "crepe",
       "name": "Crêpe vapeur",
+      "emoji": "🥞",
       "options": [
         {
           "id": "o0",
           "label": "",
           "price": 80
         }
-      ],
-      "emoji": "🥞"
+      ]
     },
     {
       "id": "ailes",
       "name": "Ailes de poulet farcies",
+      "emoji": "🍗",
       "options": [
         {
           "id": "o0",
           "label": "",
           "price": 200
         }
-      ],
-      "emoji": "🍗"
+      ]
     },
     {
       "id": "brioche",
       "name": "Brioche à la vapeur",
+      "emoji": "🍞",
       "options": [
         {
           "id": "o0",
           "label": "",
           "price": 220
         }
-      ],
-      "emoji": "🍞"
+      ]
     },
     {
       "id": "bobun",
       "name": "Bo’ Bùn",
+      "emoji": "🥗",
       "options": [
         {
           "id": "o0",
           "label": "barquette",
           "price": 650
         }
-      ],
-      "emoji": "🥗"
+      ]
     },
     {
       "id": "porcg",
       "name": "Porc gingembre",
+      "emoji": "🐷",
       "options": [
         {
           "id": "o0",
           "label": "",
           "price": 600
         }
-      ],
-      "emoji": "🐷"
+      ]
     },
     {
       "id": "boeufg",
       "name": "Bœuf gingembre",
+      "emoji": "🐮",
       "options": [
         {
           "id": "o0",
           "label": "",
           "price": 600
         }
-      ],
-      "emoji": "🐮"
+      ]
     }
   ]
 }
