@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": 1,
+  "updatedAt": 1796472168590,
   "products": [
     {
       "id": "nem",
@@ -10,39 +10,6 @@
           "id": "o0",
           "label": "",
           "price": 100
-        }
-      ]
-    },
-    {
-      "id": "bobun",
-      "name": "Bo’ Bùn",
-      "options": [
-        {
-          "id": "o0",
-          "label": "barquette",
-          "price": 650
-        }
-      ]
-    },
-    {
-      "id": "rouleau",
-      "name": "Rouleau de printemps",
-      "options": [
-        {
-          "id": "o0",
-          "label": "",
-          "price": 250
-        }
-      ]
-    },
-    {
-      "id": "crepe",
-      "name": "Crêpe à la vapeur",
-      "options": [
-        {
-          "id": "o0",
-          "label": "",
-          "price": 80
         }
       ]
     },
@@ -58,48 +25,6 @@
       ]
     },
     {
-      "id": "saute",
-      "name": "Sauté mine",
-      "options": [
-        {
-          "id": "o0",
-          "label": "Petit",
-          "price": 300
-        },
-        {
-          "id": "o1",
-          "label": "Moyen",
-          "price": 370
-        },
-        {
-          "id": "o2",
-          "label": "Barquette",
-          "price": 670
-        }
-      ]
-    },
-    {
-      "id": "riz",
-      "name": "Riz cantonais",
-      "options": [
-        {
-          "id": "o0",
-          "label": "Petit",
-          "price": 300
-        },
-        {
-          "id": "o1",
-          "label": "Moyen",
-          "price": 370
-        },
-        {
-          "id": "o2",
-          "label": "Barquette",
-          "price": 670
-        }
-      ]
-    },
-    {
       "id": "brochette",
       "name": "Brochette de poulet à la citronnelle",
       "options": [
@@ -111,35 +36,13 @@
       ]
     },
     {
-      "id": "brioche",
-      "name": "Brioche à la vapeur",
+      "id": "rouleau",
+      "name": "Rouleau de printemps",
       "options": [
         {
           "id": "o0",
           "label": "",
-          "price": 220
-        }
-      ]
-    },
-    {
-      "id": "ailes",
-      "name": "Ailes de poulet farcies",
-      "options": [
-        {
-          "id": "o0",
-          "label": "",
-          "price": 200
-        }
-      ]
-    },
-    {
-      "id": "tamarin",
-      "name": "Poulet au tamarin",
-      "options": [
-        {
-          "id": "o0",
-          "label": "pièce",
-          "price": 100
+          "price": 250
         }
       ]
     },
@@ -159,8 +62,19 @@
       ]
     },
     {
+      "id": "tempura",
+      "name": "Crevette tempura",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 80
+        }
+      ]
+    },
+    {
       "id": "crevail",
-      "name": "Crevette à l’ail et au beurre",
+      "name": "Crevette ail et beurre",
       "options": [
         {
           "id": "o0",
@@ -170,13 +84,78 @@
       ]
     },
     {
-      "id": "tempura",
-      "name": "Crevette tempura",
+      "id": "tamarin",
+      "name": "Poulet au tamarin",
+      "options": [
+        {
+          "id": "o0",
+          "label": "pièce",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "id": "saute",
+      "name": "Barquette nouilles/riz",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Petit",
+          "price": 300
+        },
+        {
+          "id": "o1",
+          "label": "Moyen",
+          "price": 370
+        },
+        {
+          "id": "o2",
+          "label": "Grand",
+          "price": 670
+        }
+      ]
+    },
+    {
+      "id": "crepe",
+      "name": "Crêpe vapeur",
       "options": [
         {
           "id": "o0",
           "label": "",
           "price": 80
+        }
+      ]
+    },
+    {
+      "id": "ailes",
+      "name": "Ailes de poulet farcies",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "brioche",
+      "name": "Brioche à la vapeur",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 220
+        }
+      ]
+    },
+    {
+      "id": "bobun",
+      "name": "Bo’ Bùn",
+      "options": [
+        {
+          "id": "o0",
+          "label": "barquette",
+          "price": 650
         }
       ]
     },
