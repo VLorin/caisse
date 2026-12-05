@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "updatedAt": 1,
+  "products": [
+    {
+      "id": "nem",
+      "name": "Nem",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "id": "bobun",
+      "name": "Bo’ Bùn",
+      "options": [
+        {
+          "id": "o0",
+          "label": "barquette",
+          "price": 650
+        }
+      ]
+    },
+    {
+      "id": "rouleau",
+      "name": "Rouleau de printemps",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 250
+        }
+      ]
+    },
+    {
+      "id": "crepe",
+      "name": "Crêpe à la vapeur",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 80
+        }
+      ]
+    },
+    {
+      "id": "samoussa",
+      "name": "Gros samoussa",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "id": "saute",
+      "name": "Sauté mine",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Petit",
+          "price": 300
+        },
+        {
+          "id": "o1",
+          "label": "Moyen",
+          "price": 370
+        },
+        {
+          "id": "o2",
+          "label": "Barquette",
+          "price": 670
+        }
+      ]
+    },
+    {
+      "id": "riz",
+      "name": "Riz cantonais",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Petit",
+          "price": 300
+        },
+        {
+          "id": "o1",
+          "label": "Moyen",
+          "price": 370
+        },
+        {
+          "id": "o2",
+          "label": "Barquette",
+          "price": 670
+        }
+      ]
+    },
+    {
+      "id": "brochette",
+      "name": "Brochette de poulet à la citronnelle",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 140
+        }
+      ]
+    },
+    {
+      "id": "brioche",
+      "name": "Brioche à la vapeur",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 220
+        }
+      ]
+    },
+    {
+      "id": "ailes",
+      "name": "Ailes de poulet farcies",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "tamarin",
+      "name": "Poulet au tamarin",
+      "options": [
+        {
+          "id": "o0",
+          "label": "pièce",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "id": "ravioli",
+      "name": "Ravioli crevette",
+      "options": [
+        {
+          "id": "o0",
+          "label": "l’unité",
+          "price": 90,
+          "lot": {
+            "qty": 3,
+            "price": 250
+          }
+        }
+      ]
+    },
+    {
+      "id": "crevail",
+      "name": "Crevette à l’ail et au beurre",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 90
+        }
+      ]
+    },
+    {
+      "id": "tempura",
+      "name": "Crevette tempura",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 80
+        }
+      ]
+    },
+    {
+      "id": "porcg",
+      "name": "Porc gingembre",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 600
+        }
+      ]
+    },
+    {
+      "id": "boeufg",
+      "name": "Bœuf gingembre",
+      "options": [
+        {
+          "id": "o0",
+          "label": "",
+          "price": 600
+        }
+      ]
+    }
+  ]
+}

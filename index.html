@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Caisse">
+<title>Caisse Express</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Concept : grille de grosses touches façon caisse enregistreuse, tailles et lots en un seul toucher, ticket dans un tiroir en bas. */
+:root {
+  --bg: #eaeff3;
+  --surface: #ffffff;
+  --surface-2: #f3f6f9;
+  --ink: #14202b;
+  --ink-soft: #5b6b79;
+  --line: #d5dde4;
+  --accent: #0b7a5c;
+  --accent-ink: #ffffff;
+  --danger: #b4321f;
+  --font-body: "Inter", -apple-system, system-ui, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141a; --surface: #172029; --surface-2: #1e2a35; --ink: #e8eef3;
+    --ink-soft: #9aabb9; --line: #2a3845; --accent: #35c79a; --accent-ink: #06231a; --danger: #ff8a78;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141a; --surface: #172029; --surface-2: #1e2a35; --ink: #e8eef3;
+  --ink-soft: #9aabb9; --line: #2a3845; --accent: #35c79a; --accent-ink: #06231a; --danger: #ff8a78;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 16px; line-height: 1.4;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px 120px;
+}
+.wrap { max-width: 720px; margin: 0 auto; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0 12px; }
+h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+.btn-edit {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 12px;
+  padding: 10px 16px; min-height: 44px; font-weight: 600;
+}
+body.editing .btn-edit { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.hint { margin: 0 0 12px; font-size: 0.875rem; color: var(--ink-soft); }
+.hint-edit { display: none; color: var(--accent); font-weight: 500; }
+body.editing .hint-edit { display: block; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 10px; padding-top: 8px; }
+.tile { position: relative; display: flex; flex-direction: column; min-height: 92px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.tile-main {
+  flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  width: 100%; padding: 12px 14px; text-align: left; background: none; border: 0; border-radius: 14px;
+  transition: transform 80ms ease;
+}
+.tile-main:active { transform: scale(0.97); }
+.tile-name { font-weight: 600; font-size: 1rem; overflow-wrap: anywhere; }
+.tile.has-qty .tile-name, body.editing .tile .tile-name { padding-right: 46px; }
+.tile-price { font-family: var(--font-num); font-weight: 600; font-size: 1.05rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.tile-unit { font-family: var(--font-body); font-weight: 500; font-size: 0.8rem; color: var(--ink-soft); }
+.tile-lot { display: block; }
+.pill {
+  position: absolute; top: -12px; right: -6px; z-index: 2; display: flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 12px; border: 0; border-radius: 18px;
+  background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
+  font-family: var(--font-num); font-weight: 600; font-size: 0.95rem;
+}
+.pill:active { transform: scale(0.94); }
+.pill-minus { font-size: 1.3rem; line-height: 1; }
+.opt .pill { top: auto; bottom: -12px; right: -4px; height: 34px; padding: 0 10px; gap: 6px; }
+body.editing .tile { border-style: dashed; }
+.tile-add { align-items: center; justify-content: center; padding: 12px 14px; color: var(--accent); font-weight: 600; border-color: var(--accent); background: transparent; }
+.empty { grid-column: 1 / -1; padding: 28px 12px; text-align: center; color: var(--ink-soft); }
+
+.tile-multi { grid-column: 1 / -1; gap: 10px; padding: 12px 14px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 16px 8px; }
+.opt { position: relative; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; }
+.opt-main {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+  width: 100%; min-height: 60px; padding: 8px 12px; text-align: left; background: none; border: 0; border-radius: 12px;
+  transition: transform 80ms ease;
+}
+.opt-main:active { transform: scale(0.96); }
+.opt-label { font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); overflow-wrap: anywhere; }
+body.editing .opt { pointer-events: none; }
+
+.handle {
+  position: absolute; top: 6px; right: 6px; z-index: 2; width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; border-radius: 10px; background: var(--surface-2); color: var(--ink-soft);
+  font-size: 1.4rem; line-height: 1; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.tile.dragging { z-index: 5; opacity: 0.92; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); cursor: grabbing; }
+.tile.drop-before { box-shadow: -5px 0 0 var(--accent); }
+.tile.drop-after { box-shadow: 5px 0 0 var(--accent); }
+.tile-multi.drop-before { box-shadow: 0 -5px 0 var(--accent); }
+.tile-multi.drop-after { box-shadow: 0 5px 0 var(--accent); }
+
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.bar-btn {
+  display: flex; width: 100%; max-width: 720px; margin: 0 auto; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 58px; padding: 0 18px; border: 0; border-radius: 16px; background: var(--accent); color: var(--accent-ink);
+  font-weight: 600;
+}
+.bar-btn .total { font-family: var(--font-num); font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.sheet { position: fixed; inset: 0; z-index: 20; }
+.backdrop { position: absolute; inset: 0; background: rgba(8, 14, 20, 0.55); }
+.panel {
+  position: absolute; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: 88%; overflow-y: auto;
+  background: var(--surface); border-radius: 22px 22px 0 0;
+  padding: 18px max(18px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+}
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.panel-head h2 { margin: 0; font-size: 1.2rem; }
+.btn-ghost { border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 8px 14px; min-height: 44px; font-weight: 600; }
+
+.line { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.line-name { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.line-sub { display: block; font-family: var(--font-num); font-size: 0.8rem; font-weight: 500; color: var(--ink-soft); }
+.stepper { display: flex; align-items: center; gap: 6px; }
+.step { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); font-size: 1.3rem; font-weight: 600; line-height: 1; }
+.qty { min-width: 24px; text-align: center; font-family: var(--font-num); font-weight: 600; }
+.line-total { min-width: 72px; text-align: right; font-family: var(--font-num); font-weight: 600; font-variant-numeric: tabular-nums; }
+.none { padding: 22px 0; text-align: center; color: var(--ink-soft); }
+
+.sum { display: flex; align-items: baseline; justify-content: space-between; padding: 16px 0 6px; }
+.sum-label { font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8rem; }
+.sum-val { font-family: var(--font-num); font-weight: 600; font-size: 2rem; font-variant-numeric: tabular-nums; }
+
+.pay { margin-top: 8px; padding: 14px; background: var(--surface-2); border-radius: 14px; }
+.pay label, .field label, .field-label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin: 0 0 6px; }
+input[type="text"], input[type="password"] {
+  width: 100%; min-width: 0; min-height: 48px; padding: 8px 12px; font: inherit; font-size: 1.1rem; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.chip { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); font-family: var(--font-num); font-weight: 600; }
+.change { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-weight: 600; }
+.change-val { font-family: var(--font-num); font-size: 1.4rem; font-variant-numeric: tabular-nums; color: var(--accent); }
+.change.short .change-val { color: var(--danger); }
+.actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.btn-main { flex: 1; min-height: 50px; border: 0; border-radius: 14px; background: var(--accent); color: var(--accent-ink); font-weight: 700; padding: 0 16px; }
+.btn-danger { min-height: 50px; border: 1px solid var(--danger); color: var(--danger); background: transparent; border-radius: 14px; font-weight: 600; padding: 0 16px; }
+
+.field { margin-bottom: 14px; }
+.optrow { display: grid; grid-template-columns: 1fr 104px; gap: 8px; margin-bottom: 8px; align-items: center; }
+.optrow.multi { grid-template-columns: 1fr 104px 42px; }
+.err { color: var(--danger); font-size: 0.9rem; min-height: 1.3em; margin: 0 0 6px; }
+.top-actions { display: flex; gap: 8px; }
+.btn-sync { display: none; }
+body.editing .btn-sync { display: inline-flex; align-items: center; }
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.msg { min-height: 1.4em; margin: 12px 0 0; font-size: 0.9rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.msg.ok { color: var(--accent); font-weight: 500; }
+.msg.bad { color: var(--danger); font-weight: 500; }
+.sync-field { margin-bottom: 10px; }
+.sync-field label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 4px; }
+.btn-main:disabled { opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) { .tile-main, .opt-main { transition: none; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Caisse</h1>
+    <div class="top-actions">
+      <button class="btn-edit btn-sync" id="syncBtn" type="button">Sauvegarde</button>
+      <button class="btn-edit" id="editBtn" type="button">Modifier</button>
+    </div>
+  </header>
+  <p class="hint" id="seedHint">Menu cuisine asiatique. Touchez Modifier pour changer un prix, une taille ou ajouter un produit.</p>
+  <p class="hint hint-edit">Touchez un produit pour le modifier. Faites glisser ≡ pour le déplacer.</p>
+  <main class="grid" id="grid"></main>
+</div>
+
+<div class="bar">
+  <button class="bar-btn" id="cartBtn" type="button">
+    <span id="cartLabel">Panier vide</span>
+    <span class="total" id="cartTotal">0,00 €</span>
+  </button>
+</div>
+
+<div class="sheet" id="cartSheet" hidden>
+  <div class="backdrop" data-close="cartSheet"></div>
+  <div class="panel" role="dialog" aria-label="Panier">
+    <div class="panel-head">
+      <h2>Panier</h2>
+      <button class="btn-ghost" type="button" data-close="cartSheet">Fermer</button>
+    </div>
+    <div id="lines"></div>
+    <div class="sum"><span class="sum-label">Total</span><span class="sum-val" id="sumVal">0,00 €</span></div>
+    <div class="pay">
+      <label for="given">Montant reçu</label>
+      <input type="text" id="given" inputmode="decimal" autocomplete="off" placeholder="0,00">
+      <div class="chips" id="chips"></div>
+      <div class="change" id="changeRow"><span id="changeLabel">Rendu</span><span class="change-val" id="changeVal">0,00 €</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn-danger" id="clearBtn" type="button">Nouvelle vente</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="formSheet" hidden>
+  <div class="backdrop" data-close="formSheet"></div>
+  <form class="panel" id="prodForm" aria-label="Produit" novalidate>
+    <div class="panel-head">
+      <h2 id="formTitle">Nouveau produit</h2>
+      <button class="btn-ghost" type="button" data-close="formSheet">Annuler</button>
+    </div>
+    <div class="field">
+      <label for="pName">Nom</label>
+      <input type="text" id="pName" autocomplete="off" placeholder="Ex. Riz cantonais">
+    </div>
+    <div class="field">
+      <p class="field-label" id="optTitle">Prix en euros</p>
+      <div id="optRows"></div>
+      <button class="btn-ghost" id="addOpt" type="button">+ Ajouter une taille ou un lot</button>
+    </div>
+    <div class="field" id="lotField">
+      <p class="field-label">Prix par lot (facultatif)</p>
+      <div class="optrow">
+        <input type="text" id="lotQty" inputmode="numeric" autocomplete="off" placeholder="Quantité, ex. 3" aria-label="Quantité du lot">
+        <input type="text" id="lotPrice" inputmode="decimal" autocomplete="off" placeholder="Prix du lot" aria-label="Prix du lot">
+      </div>
+    </div>
+    <p class="err" id="formErr" role="alert"></p>
+    <div class="actions">
+      <button class="btn-main" type="submit">Enregistrer</button>
+      <button class="btn-danger" id="delBtn" type="button" hidden>Supprimer</button>
+    </div>
+  </form>
+</div>
+
+<div class="sheet" id="syncSheet" hidden>
+  <div class="backdrop" data-close="syncSheet"></div>
+  <div class="panel" role="dialog" aria-label="Sauvegarde des réglages">
+    <div class="panel-head">
+      <h2>Sauvegarde des réglages</h2>
+      <button class="btn-ghost" type="button" data-close="syncSheet">Fermer</button>
+    </div>
+    <p class="hint">Vos produits, prix et leur ordre sont gardés sur cet appareil. Pour les retrouver partout, enregistrez-les dans le fichier produits.json de votre dépôt GitHub : le site le lit à chaque ouverture.</p>
+    <div class="field">
+      <p class="field-label">Par fichier</p>
+      <div class="row-btns">
+        <button class="btn-ghost" id="exportBtn" type="button">Télécharger produits.json</button>
+        <button class="btn-ghost" id="importBtn" type="button">Importer un fichier</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <div class="field">
+      <p class="field-label">Envoi direct vers GitHub</p>
+      <div class="sync-field"><label for="syRepo">Dépôt (utilisateur/nom)</label><input type="text" id="syRepo" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="monnom/caisse"></div>
+      <div class="sync-field"><label for="syBranch">Branche</label><input type="text" id="syBranch" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="main"></div>
+      <div class="sync-field"><label for="syPath">Fichier</label><input type="text" id="syPath" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="produits.json"></div>
+      <div class="sync-field"><label for="syToken">Jeton GitHub</label><input type="password" id="syToken" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…"></div>
+      <button class="btn-main" id="pushBtn" type="button" style="width:100%">Envoyer sur GitHub</button>
+      <p class="hint" style="margin-top:10px">Créez un jeton « fine-grained » limité à ce dépôt, avec la permission Contents en lecture et écriture (GitHub &gt; Settings &gt; Developer settings &gt; Personal access tokens). Il reste uniquement dans le navigateur de cet appareil.</p>
+    </div>
+    <p class="msg" id="syMsg" role="status"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'caisse-express-v3', OLD_KEY = 'caisse-express-v2';
+  var fmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+  function money(c) { return fmt.format(c / 100); }
+  function uid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function P(id, name, opts) {
+    return { id: id, name: name, options: opts.map(function (o, i) { return { id: 'o' + i, label: o[0], price: o[1] }; }) };
+  }
+  var SIZES = [['Petit', 300], ['Moyen', 370], ['Barquette', 670]];
+
+  var state = {
+    seeded: true,
+    products: [
+      P('nem', 'Nem', [['', 100]]),
+      P('bobun', 'Bo’ Bùn', [['barquette', 650]]),
+      P('rouleau', 'Rouleau de printemps', [['', 250]]),
+      P('crepe', 'Crêpe à la vapeur', [['', 80]]),
+      P('samoussa', 'Gros samoussa', [['', 120]]),
+      P('saute', 'Sauté mine', SIZES),
+      P('riz', 'Riz cantonais', SIZES),
+      P('brochette', 'Brochette de poulet à la citronnelle', [['', 140]]),
+      P('brioche', 'Brioche à la vapeur', [['', 220]]),
+      P('ailes', 'Ailes de poulet farcies', [['', 200]]),
+      P('tamarin', 'Poulet au tamarin', [['pièce', 100]]),
+      { id: 'ravioli', name: 'Ravioli crevette', options: [{ id: 'o0', label: 'l’unité', price: 90, lot: { qty: 3, price: 250 } }] },
+      P('crevail', 'Crevette à l’ail et au beurre', [['', 90]]),
+      P('tempura', 'Crevette tempura', [['', 80]]),
+      P('porcg', 'Porc gingembre', [['', 600]]),
+      P('boeufg', 'Bœuf gingembre', [['', 600]])
+    ],
+    cart: {}
+  };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY));
+    if (saved && Array.isArray(saved.products)) state = saved;
+  } catch (e) {}
+  state.products.forEach(function (p) {
+    if (p.id === 'ravioli' && p.options.length === 2 && p.options[1].label === 'Les 3') {
+      var c3 = state.cart['ravioli:o1'] || 0;
+      delete state.cart['ravioli:o1'];
+      if (c3) state.cart['ravioli:o0'] = (state.cart['ravioli:o0'] || 0) + 3 * c3;
+      p.options = [{ id: p.options[0].id, label: 'l’unité', price: p.options[0].price, lot: { qty: 3, price: p.options[1].price } }];
+    }
+  });
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var editMode = false, editingId = null, given = '', draft = [];
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function parsePrice(s) {
+    s = String(s).replace(',', '.').replace(/[^\d.]/g, '');
+    var n = parseFloat(s);
+    return isNaN(n) ? null : Math.round(n * 100);
+  }
+  function priceText(c) { return (c / 100).toFixed(2).replace('.', ','); }
+  function findProduct(id) { return state.products.filter(function (p) { return p.id === id; })[0]; }
+  function lineTotal(o, q) {
+    return o.lot ? Math.floor(q / o.lot.qty) * o.lot.price + (q % o.lot.qty) * o.price : q * o.price;
+  }
+
+  function cartLines() {
+    var out = [];
+    state.products.forEach(function (p) {
+      p.options.forEach(function (o) {
+        var key = p.id + ':' + o.id, q = state.cart[key] || 0;
+        if (q > 0) out.push({ key: key, p: p, o: o, q: q });
+      });
+    });
+    return out;
+  }
+  function totals() {
+    var total = 0, count = 0;
+    cartLines().forEach(function (l) { total += lineTotal(l.o, l.q); count += l.q; });
+    return { total: total, count: count };
+  }
+
+  function pill(key) {
+    var q = state.cart[key] || 0;
+    if (!q || editMode) return null;
+    var b = el('button', 'pill');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Retirer un article (' + q + ' dans le panier)');
+    b.appendChild(el('span', 'pill-minus', '−'));
+    b.appendChild(el('span', 'pill-qty', String(q)));
+    b.addEventListener('click', function (e) { e.stopPropagation(); changeQty(key, -1); });
+    return b;
+  }
+
+  function addHandle(wrap, pid) {
+    var h = el('button', 'handle', '≡');
+    h.type = 'button';
+    h.setAttribute('aria-label', 'Déplacer ce produit');
+    h.addEventListener('click', function (e) { e.stopPropagation(); });
+    h.addEventListener('pointerdown', function (e) { startDrag(e, wrap, pid); });
+    wrap.appendChild(h);
+  }
+
+  function reorder(pid, targetId, after) {
+    var from = -1;
+    state.products.forEach(function (p, i) { if (p.id === pid) from = i; });
+    if (from < 0) return;
+    var item = state.products.splice(from, 1)[0];
+    var to = -1;
+    state.products.forEach(function (p, i) { if (p.id === targetId) to = i; });
+    if (to < 0) { state.products.splice(from, 0, item); return; }
+    state.products.splice(after ? to + 1 : to, 0, item);
+    touchCatalog();
+    save();
+  }
+
+  function startDrag(e, wrap, pid) {
+    e.preventDefault();
+    var grid = $('grid'), id = e.pointerId;
+    var sx = e.clientX, sy = e.clientY, sScroll = window.scrollY;
+    var px = sx, py = sy, target = null, after = false;
+    wrap.classList.add('dragging');
+    function marks() {
+      Array.prototype.forEach.call(grid.children, function (c) { c.classList.remove('drop-before', 'drop-after'); });
+    }
+    function update() {
+      wrap.style.transform = 'translate(' + (px - sx) + 'px,' + (py - sy + window.scrollY - sScroll) + 'px)';
+      wrap.style.pointerEvents = 'none';
+      var under = document.elementFromPoint(px, py);
+      wrap.style.pointerEvents = '';
+      var t = under && under.closest ? under.closest('[data-pid]') : null;
+      if (t && t !== wrap && grid.contains(t)) {
+        var r = t.getBoundingClientRect();
+        after = t.classList.contains('tile-multi') ? py > r.top + r.height / 2 : px > r.left + r.width / 2;
+        target = t.getAttribute('data-pid');
+        marks();
+        t.classList.add(after ? 'drop-after' : 'drop-before');
+      }
+    }
+    var timer = setInterval(function () {
+      if (py < 90) window.scrollBy(0, -14);
+      else if (py > window.innerHeight - 150) window.scrollBy(0, 14);
+      else return;
+      update();
+    }, 16);
+    function move(ev) { if (ev.pointerId !== id) return; px = ev.clientX; py = ev.clientY; update(); }
+    function done(commit) {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', cancel);
+      clearInterval(timer);
+      marks();
+      wrap.classList.remove('dragging');
+      wrap.style.transform = '';
+      if (commit && target) { reorder(pid, target, after); renderGrid(); }
+    }
+    function up(ev) { if (ev.pointerId === id) done(true); }
+    function cancel(ev) { if (ev.pointerId === id) done(false); }
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
+  }
+
+  function renderGrid() {
+    var grid = $('grid');
+    grid.replaceChildren();
+    state.products.forEach(function (p) {
+      if (p.options.length > 1) {
+        var t = el('div', 'tile tile-multi');
+        t.setAttribute('data-pid', p.id);
+        t.appendChild(el('span', 'tile-name', p.name));
+        var opts = el('div', 'opts');
+        p.options.forEach(function (o) {
+          var key = p.id + ':' + o.id;
+          var w = el('div', 'opt');
+          var b = el('button', 'opt-main');
+          b.type = 'button';
+          b.appendChild(el('span', 'opt-label', o.label));
+          b.appendChild(el('span', 'tile-price', money(o.price)));
+          if (o.lot) b.appendChild(el('span', 'tile-unit', o.lot.qty + ' pour ' + money(o.lot.price)));
+          b.addEventListener('click', function () { addOne(key); });
+          w.appendChild(b);
+          var pl = pill(key);
+          if (pl) w.appendChild(pl);
+          opts.appendChild(w);
+        });
+        t.appendChild(opts);
+        t.addEventListener('click', function () { if (editMode) openForm(p.id); });
+        if (editMode) addHandle(t, p.id);
+        grid.appendChild(t);
+      } else {
+        var o1 = p.options[0], key1 = p.id + ':' + o1.id;
+        var w1 = el('div', 'tile' + ((state.cart[key1] || 0) > 0 && !editMode ? ' has-qty' : ''));
+        w1.setAttribute('data-pid', p.id);
+        var b1 = el('button', 'tile-main');
+        b1.type = 'button';
+        b1.appendChild(el('span', 'tile-name', p.name));
+        var pr = el('span', 'tile-price', money(o1.price));
+        if (o1.label) pr.appendChild(el('span', 'tile-unit', ' · ' + o1.label));
+        if (o1.lot) pr.appendChild(el('span', 'tile-unit tile-lot', o1.lot.qty + ' pour ' + money(o1.lot.price)));
+        b1.appendChild(pr);
+        b1.addEventListener('click', function () { editMode ? openForm(p.id) : addOne(key1); });
+        w1.appendChild(b1);
+        var pl1 = pill(key1);
+        if (pl1) w1.appendChild(pl1);
+        if (editMode) addHandle(w1, p.id);
+        grid.appendChild(w1);
+      }
+    });
+    if (editMode) {
+      var add = el('button', 'tile tile-add', '+ Ajouter un produit');
+      add.type = 'button';
+      add.addEventListener('click', function () { openForm(null); });
+      grid.appendChild(add);
+    } else if (!state.products.length) {
+      grid.appendChild(el('div', 'empty', 'Aucun produit. Touchez Modifier pour en ajouter.'));
+    }
+  }
+
+  function renderBar() {
+    var t = totals();
+    $('cartLabel').textContent = t.count ? 'Panier · ' + t.count + (t.count > 1 ? ' articles' : ' article') : 'Panier vide';
+    $('cartTotal').textContent = money(t.total);
+  }
+
+  function renderCart() {
+    var lines = $('lines');
+    lines.replaceChildren();
+    var items = cartLines();
+    if (!items.length) lines.appendChild(el('div', 'none', 'Touchez un produit pour l’ajouter.'));
+    items.forEach(function (l) {
+      var title = l.p.name + (l.p.options.length > 1 ? ' · ' + l.o.label : '');
+      var row = el('div', 'line');
+      var name = el('div', 'line-name', title);
+      name.appendChild(el('span', 'line-sub', money(l.o.price) + ' × ' + l.q + (l.o.lot ? ' · ' + l.o.lot.qty + ' pour ' + money(l.o.lot.price) : '')));
+      var st = el('div', 'stepper');
+      var minus = el('button', 'step', '−'); minus.type = 'button'; minus.setAttribute('aria-label', 'Retirer : ' + title);
+      var plus = el('button', 'step', '+'); plus.type = 'button'; plus.setAttribute('aria-label', 'Ajouter : ' + title);
+      minus.addEventListener('click', function () { changeQty(l.key, -1); });
+      plus.addEventListener('click', function () { changeQty(l.key, 1); });
+      st.appendChild(minus); st.appendChild(el('span', 'qty', String(l.q))); st.appendChild(plus);
+      row.appendChild(name); row.appendChild(st); row.appendChild(el('div', 'line-total', money(lineTotal(l.o, l.q))));
+      lines.appendChild(row);
+    });
+    var total = totals().total;
+    $('sumVal').textContent = money(total);
+    var g = parsePrice(given);
+    var row2 = $('changeRow');
+    if (g === null || given.trim() === '') {
+      row2.classList.remove('short');
+      $('changeLabel').textContent = 'Rendu';
+      $('changeVal').textContent = money(0);
+    } else if (g >= total) {
+      row2.classList.remove('short');
+      $('changeLabel').textContent = 'Rendu';
+      $('changeVal').textContent = money(g - total);
+    } else {
+      row2.classList.add('short');
+      $('changeLabel').textContent = 'Il manque';
+      $('changeVal').textContent = money(total - g);
+    }
+    var chips = $('chips');
+    chips.replaceChildren();
+    [['Juste', total], ['5 €', 500], ['10 €', 1000], ['20 €', 2000], ['50 €', 5000]].forEach(function (o) {
+      var c = el('button', 'chip', o[0]); c.type = 'button';
+      c.addEventListener('click', function () {
+        given = priceText(o[1]);
+        $('given').value = given;
+        renderCart();
+      });
+      chips.appendChild(c);
+    });
+  }
+
+  function renderAll() { renderGrid(); renderBar(); if (!$('cartSheet').hidden) renderCart(); }
+
+  function addOne(key) { state.cart[key] = (state.cart[key] || 0) + 1; save(); renderAll(); }
+  function changeQty(key, d) {
+    var q = (state.cart[key] || 0) + d;
+    if (q <= 0) delete state.cart[key]; else state.cart[key] = q;
+    save(); renderAll();
+  }
+
+  function openSheet(id) { $(id).hidden = false; }
+  function closeSheet(id) {
+    $(id).hidden = true;
+  }
+  document.querySelectorAll('[data-close]').forEach(function (n) {
+    n.addEventListener('click', function () { closeSheet(n.getAttribute('data-close')); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeSheet('cartSheet'); closeSheet('formSheet'); }
+  });
+
+  $('cartBtn').addEventListener('click', function () { renderCart(); openSheet('cartSheet'); });
+  $('given').addEventListener('input', function (e) { given = e.target.value; renderCart(); });
+
+  $('clearBtn').addEventListener('click', function () {
+    state.cart = {}; given = ''; $('given').value = '';
+    save(); renderAll(); closeSheet('cartSheet');
+  });
+
+  $('editBtn').addEventListener('click', function () {
+    editMode = !editMode;
+    document.body.classList.toggle('editing', editMode);
+    $('editBtn').textContent = editMode ? 'Terminé' : 'Modifier';
+    renderGrid();
+  });
+
+  function renderRows() {
+    var box = $('optRows');
+    box.replaceChildren();
+    var multi = draft.length > 1;
+    $('optTitle').textContent = multi ? 'Tailles ou lots, avec leur prix en euros' : 'Prix en euros';
+    $('lotField').hidden = multi;
+    draft.forEach(function (d, i) {
+      var row = el('div', multi ? 'optrow multi' : 'optrow');
+      var l = el('input'); l.type = 'text'; l.id = 'oLabel' + i; l.autocomplete = 'off';
+      l.value = d.label;
+      l.placeholder = multi ? 'Ex. Petit, Les 3' : 'Précision (facultatif)';
+      l.setAttribute('aria-label', multi ? 'Nom de la taille ou du lot ' + (i + 1) : 'Précision du prix');
+      l.addEventListener('input', function () { d.label = l.value; });
+      var pr = el('input'); pr.type = 'text'; pr.id = 'oPrice' + i; pr.autocomplete = 'off';
+      pr.setAttribute('inputmode', 'decimal');
+      pr.value = d.priceText; pr.placeholder = 'Prix';
+      pr.setAttribute('aria-label', 'Prix ' + (i + 1));
+      pr.addEventListener('input', function () { d.priceText = pr.value; });
+      row.appendChild(l); row.appendChild(pr);
+      if (multi) {
+        var rm = el('button', 'step', '×'); rm.type = 'button';
+        rm.setAttribute('aria-label', 'Retirer cette ligne');
+        rm.addEventListener('click', function () { draft.splice(i, 1); renderRows(); });
+        row.appendChild(rm);
+      }
+      box.appendChild(row);
+    });
+  }
+  $('addOpt').addEventListener('click', function () {
+    draft.push({ id: 'o' + Date.now().toString(36), label: '', priceText: '' });
+    renderRows();
+    var last = $('oLabel' + (draft.length - 1));
+    if (last) last.focus();
+  });
+
+  function openForm(id) {
+    editingId = id;
+    var p = id ? findProduct(id) : null;
+    $('formTitle').textContent = p ? 'Modifier le produit' : 'Nouveau produit';
+    $('pName').value = p ? p.name : '';
+    draft = p
+      ? p.options.map(function (o) { return { id: o.id, label: o.label, priceText: priceText(o.price), lot: o.lot }; })
+      : [{ id: 'o0', label: '', priceText: '' }];
+    renderRows();
+    var lot0 = draft.length === 1 && draft[0].lot ? draft[0].lot : null;
+    $('lotQty').value = lot0 ? String(lot0.qty) : '';
+    $('lotPrice').value = lot0 ? priceText(lot0.price) : '';
+    $('formErr').textContent = '';
+    $('delBtn').hidden = !p;
+    openSheet('formSheet');
+    setTimeout(function () { $('pName').focus(); }, 50);
+  }
+  function hideSeedHint() { state.seeded = false; $('seedHint').hidden = true; }
+  function dropCartKeys(pid, keepIds) {
+    Object.keys(state.cart).forEach(function (k) {
+      if (k.indexOf(pid + ':') === 0 && keepIds.indexOf(k.slice(pid.length + 1)) === -1) delete state.cart[k];
+    });
+  }
+  $('prodForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('pName').value.trim();
+    if (!name) { $('formErr').textContent = 'Saisissez un nom de produit.'; return; }
+    var lotIn = null;
+    if (draft.length === 1) {
+      var lqText = $('lotQty').value.trim(), lpText = $('lotPrice').value.trim();
+      if (lqText || lpText) {
+        var lq = parseInt(lqText, 10), lp = parsePrice(lpText);
+        if (!(lq >= 2) || lp === null) { $('formErr').textContent = 'Pour un prix par lot, indiquez une quantité de 2 ou plus et un prix.'; return; }
+        lotIn = { qty: lq, price: lp };
+      }
+    }
+    var opts = [];
+    for (var i = 0; i < draft.length; i++) {
+      var price = parsePrice(draft[i].priceText), label = draft[i].label.trim();
+      if (price === null) { $('formErr').textContent = 'Saisissez un prix pour chaque ligne, par exemple 1,50.'; return; }
+      if (draft.length > 1 && !label) { $('formErr').textContent = 'Donnez un nom à chaque taille ou lot.'; return; }
+      var ob = { id: draft[i].id, label: label, price: price };
+      var dl = draft.length === 1 ? lotIn : draft[i].lot;
+      if (dl) ob.lot = dl;
+      opts.push(ob);
+    }
+    if (editingId) {
+      var p = findProduct(editingId);
+      p.name = name; p.options = opts;
+      dropCartKeys(p.id, opts.map(function (o) { return o.id; }));
+    } else {
+      state.products.push({ id: uid(), name: name, options: opts });
+    }
+    touchCatalog(); hideSeedHint(); save(); closeSheet('formSheet'); renderAll();
+  });
+  $('delBtn').addEventListener('click', function () {
+    state.products = state.products.filter(function (p) { return p.id !== editingId; });
+    dropCartKeys(editingId, []);
+    touchCatalog(); hideSeedHint(); save(); closeSheet('formSheet'); renderAll();
+  });
+
+  /* Sauvegarde et synchronisation */
+  var SYNC_KEY = 'caisse-express-sync';
+  var sync = { repo: '', branch: 'main', path: 'produits.json', token: '' };
+  try {
+    var sv = JSON.parse(localStorage.getItem(SYNC_KEY));
+    if (sv && typeof sv === 'object') for (var sk in sv) sync[sk] = sv[sk];
+  } catch (e) {}
+  function saveSync() { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch (e) {} }
+  function touchCatalog() { state.updatedAt = Date.now(); }
+  function catalogJSON() {
+    if (!state.updatedAt) { touchCatalog(); save(); }
+    return JSON.stringify({ version: 1, updatedAt: state.updatedAt, products: state.products }, null, 2);
+  }
+  function validCatalog(d) {
+    return !!d && Array.isArray(d.products) && d.products.every(function (p) {
+      return p && typeof p.id === 'string' && typeof p.name === 'string' && Array.isArray(p.options) && p.options.length > 0 &&
+        p.options.every(function (o) { return o && typeof o.id === 'string' && typeof o.price === 'number'; });
+    });
+  }
+  function applyCatalog(d) {
+    state.products = d.products.map(function (p) {
+      return { id: p.id, name: p.name, options: p.options.map(function (o) {
+        var n = { id: o.id, label: o.label || '', price: o.price };
+        if (o.lot && o.lot.qty >= 2 && typeof o.lot.price === 'number') n.lot = { qty: o.lot.qty, price: o.lot.price };
+        return n;
+      }) };
+    });
+    state.updatedAt = d.updatedAt || Date.now();
+    state.seeded = false; $('seedHint').hidden = true;
+    var valid = {};
+    state.products.forEach(function (p) { p.options.forEach(function (o) { valid[p.id + ':' + o.id] = 1; }); });
+    Object.keys(state.cart).forEach(function (k) { if (!valid[k]) delete state.cart[k]; });
+    save(); renderAll();
+  }
+  function setMsg(t, kind) { var m = $('syMsg'); m.textContent = t; m.className = 'msg' + (kind ? ' ' + kind : ''); }
+  function b64(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function fail(msg) { var er = new Error(msg); er.custom = true; return er; }
+
+  $('syncBtn').addEventListener('click', function () {
+    $('syRepo').value = sync.repo; $('syBranch').value = sync.branch;
+    $('syPath').value = sync.path; $('syToken').value = sync.token;
+    setMsg('');
+    openSheet('syncSheet');
+  });
+  $('exportBtn').addEventListener('click', function () {
+    var blob = new Blob([catalogJSON()], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'produits.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    setMsg('Fichier produits.json téléchargé. Déposez-le dans votre dépôt GitHub pour le partager.', 'ok');
+  });
+  $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function (e) {
+    var input = e.target, f = input.files && input.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(r.result);
+        if (!validCatalog(d)) throw new Error('format');
+        d.updatedAt = Date.now();
+        applyCatalog(d);
+        setMsg(d.products.length + ' produits importés.', 'ok');
+      } catch (err) { setMsg('Ce fichier n’est pas un produits.json valide.', 'bad'); }
+      input.value = '';
+    };
+    r.readAsText(f);
+  });
+
+  async function pushGitHub() {
+    sync.repo = $('syRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, '');
+    sync.branch = $('syBranch').value.trim() || 'main';
+    sync.path = $('syPath').value.trim().replace(/^\/+/, '') || 'produits.json';
+    sync.token = $('syToken').value.trim();
+    saveSync();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(sync.repo)) { setMsg('Indiquez le dépôt sous la forme utilisateur/nom-du-depot.', 'bad'); return; }
+    if (!sync.token) { setMsg('Collez votre jeton GitHub.', 'bad'); return; }
+    var btn = $('pushBtn');
+    btn.disabled = true; setMsg('Envoi en cours…');
+    var api = 'https://api.github.com/repos/' + sync.repo + '/contents/' + sync.path.split('/').map(encodeURIComponent).join('/');
+    var headers = { 'Authorization': 'Bearer ' + sync.token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    try {
+      var sha;
+      var g = await fetch(api + '?ref=' + encodeURIComponent(sync.branch), { headers: headers, cache: 'no-store' });
+      if (g.ok) sha = (await g.json()).sha;
+      else if (g.status !== 404) throw fail(g.status === 401 ? 'Jeton refusé par GitHub. Vérifiez qu’il est valide.' : 'GitHub a répondu ' + g.status + '.');
+      var body = { message: 'Mise à jour des produits de la caisse', content: b64(catalogJSON()), branch: sync.branch };
+      if (sha) body.sha = sha;
+      var p = await fetch(api, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, headers), body: JSON.stringify(body) });
+      if (!p.ok) {
+        var detail = '';
+        try { detail = (await p.json()).message || ''; } catch (e2) {}
+        throw fail(p.status === 404 || p.status === 403
+          ? 'GitHub refuse l’écriture. Vérifiez le dépôt, la branche et la permission Contents en écriture du jeton.'
+          : 'Échec de l’envoi (' + p.status + '). ' + detail);
+      }
+      setMsg('Réglages envoyés. Le site affichera les nouveaux produits dans une à deux minutes.', 'ok');
+    } catch (err) {
+      setMsg(err && err.custom ? err.message : 'Connexion impossible. Vérifiez le réseau et réessayez.', 'bad');
+    }
+    btn.disabled = false;
+  }
+  $('pushBtn').addEventListener('click', pushGitHub);
+
+  try {
+    fetch('produits.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (validCatalog(d) && (d.updatedAt || 0) > (state.updatedAt || 0)) applyCatalog(d); })
+      .catch(function () {});
+  } catch (e) {}
+
+  $('seedHint').hidden = !state.seeded;
+  renderAll();
+})();
+</script>
+
+</body>
+</html>
