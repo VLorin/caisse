@@ -69,7 +69,9 @@ body.editing .hint-edit { display: block; }
 }
 .tile-main:active { transform: scale(0.97); }
 .tile-name { font-weight: 600; font-size: 1rem; overflow-wrap: anywhere; }
-.tile.has-qty .tile-name, body.editing .tile .tile-name { padding-right: 46px; }
+.tile-top { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tile-emoji { display: block; height: 2rem; font-size: 1.7rem; line-height: 2rem; }
+body.editing .tile-multi .tile-name { padding-right: 46px; }
 .tile-price { font-family: var(--font-num); font-weight: 600; font-size: 1.05rem; color: var(--accent); font-variant-numeric: tabular-nums; }
 .tile-unit { font-family: var(--font-body); font-weight: 500; font-size: 0.8rem; color: var(--ink-soft); }
 .tile-lot { display: block; }
@@ -232,6 +234,10 @@ body.editing .btn-sync { display: inline-flex; align-items: center; }
       <input type="text" id="pName" autocomplete="off" placeholder="Ex. Riz cantonais">
     </div>
     <div class="field">
+      <label for="pEmoji">Emoji (facultatif)</label>
+      <input type="text" id="pEmoji" autocomplete="off" placeholder="Ex. 🍜">
+    </div>
+    <div class="field">
       <p class="field-label" id="optTitle">Prix en euros</p>
       <div id="optRows"></div>
       <button class="btn-ghost" id="addOpt" type="button">+ Ajouter une taille ou un lot</button>
@@ -286,30 +292,203 @@ body.editing .btn-sync { display: inline-flex; align-items: center; }
   var fmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
   function money(c) { return fmt.format(c / 100); }
   function uid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-  function P(id, name, opts) {
-    return { id: id, name: name, options: opts.map(function (o, i) { return { id: 'o' + i, label: o[0], price: o[1] }; }) };
-  }
-  var SIZES = [['Petit', 300], ['Moyen', 370], ['Barquette', 670]];
-
   var state = {
     seeded: true,
     products: [
-      P('nem', 'Nem', [['', 100]]),
-      P('bobun', 'Bo’ Bùn', [['barquette', 650]]),
-      P('rouleau', 'Rouleau de printemps', [['', 250]]),
-      P('crepe', 'Crêpe à la vapeur', [['', 80]]),
-      P('samoussa', 'Gros samoussa', [['', 120]]),
-      P('saute', 'Sauté mine', SIZES),
-      P('riz', 'Riz cantonais', SIZES),
-      P('brochette', 'Brochette de poulet à la citronnelle', [['', 140]]),
-      P('brioche', 'Brioche à la vapeur', [['', 220]]),
-      P('ailes', 'Ailes de poulet farcies', [['', 200]]),
-      P('tamarin', 'Poulet au tamarin', [['pièce', 100]]),
-      { id: 'ravioli', name: 'Ravioli crevette', options: [{ id: 'o0', label: 'l’unité', price: 90, lot: { qty: 3, price: 250 } }] },
-      P('crevail', 'Crevette à l’ail et au beurre', [['', 90]]),
-      P('tempura', 'Crevette tempura', [['', 80]]),
-      P('porcg', 'Porc gingembre', [['', 600]]),
-      P('boeufg', 'Bœuf gingembre', [['', 600]])
+      {
+        "id": "nem",
+        "name": "Nem",
+        "options": [
+          {
+            "id": "o0",
+            "label": "",
+            "price": 100
+          }
+        ],
+        "emoji": "🌯"
+      },
+      {
+        "id": "samoussa",
+        "name": "Gros samoussa",
+        "options": [
+          {
+            "id": "o0",
+            "label": "",
+            "price": 120
+          }
+        ],
+        "emoji": "🥟"
+      },
+      {
+        "id": "brochette",
+        "name": "Brochette de poulet à la citronnelle",
+        "options": [
+          {
+            "id": "o0",
+            "label": "",
+            "price": 140
+          }
+        ],
+        "emoji": "🍢"
+      },
+      {
+        "id": "rouleau",
+        "name": "Rouleau de printemps",
+        "options": [
+          {
+            "id": "o0",
+            "label": "",
+            "price": 250
+          }
+        ],
+        "emoji": "🥬"
+      },
+      {
+        "id": "ravioli",
+        "name": "Ravioli crevette",
+        "options": [
+          {
+            "id": "o0",
+            "label": "l’unité",
+            "price": 90,
+            "lot": {
+              "qty": 3,
+              "price": 250
+            }
+          }
+        ],
+        "emoji": "🥟"
+      },
+      {
+        "id": "tempura",
+        "name": "Crevette tempura",
+        "options": [
+          {
+            "id": "o0",
+            "label": "",
+            "price": 80
+          }
+        ],
+        "emoji": "🍤"
+      },
+      {
+        "id": "crevail",
+        "name": "Crevette ail et beurre",
+        "options": [
+          {
+            "id": "o0",
+            "label": "",
+            "price": 90
+          }
+        ],
+        "emoji": "🦐"
+      },
+      {
+        "id": "tamarin",
+        "name": "Poulet au tamarin",
+        "options": [
+          {
+            "id": "o0",
+            "label": "pièce",
+            "price": 100
+          }
+        ],
+        "emoji": "🍖"
+      },
+      {
+        "id": "saute",
+        "name": "Barquette nouilles/riz",
+        "options": [
+          {
+            "id": "o0",
+            "label": "Petit",
+            "price": 300
+          },
+          {
+            "id": "o1",
+            "label": "Moyen",
+            "price": 370
+          },
+          {
+            "id": "o2",
+            "label": "Grand",
+            "price": 670
+          }
+        ],
+        "emoji": "🍜"
+      },
+      {
+        "id": "crepe",
+        "name": "Crêpe vapeur",
+        "options": [
+          {
+            "id": "o0",
+            "label": "",
+            "price": 80
+          }
+        ],
+        "emoji": "🥞"
+      },
+      {
+        "id": "ailes",
+        "name": "Ailes de poulet farcies",
+        "options": [
+          {
+            "id": "o0",
+            "label": "",
+            "price": 200
+          }
+        ],
+        "emoji": "🍗"
+      },
+      {
+        "id": "brioche",
+        "name": "Brioche à la vapeur",
+        "options": [
+          {
+            "id": "o0",
+            "label": "",
+            "price": 220
+          }
+        ],
+        "emoji": "🍞"
+      },
+      {
+        "id": "bobun",
+        "name": "Bo’ Bùn",
+        "options": [
+          {
+            "id": "o0",
+            "label": "barquette",
+            "price": 650
+          }
+        ],
+        "emoji": "🥗"
+      },
+      {
+        "id": "porcg",
+        "name": "Porc gingembre",
+        "options": [
+          {
+            "id": "o0",
+            "label": "",
+            "price": 600
+          }
+        ],
+        "emoji": "🐷"
+      },
+      {
+        "id": "boeufg",
+        "name": "Bœuf gingembre",
+        "options": [
+          {
+            "id": "o0",
+            "label": "",
+            "price": 600
+          }
+        ],
+        "emoji": "🐮"
+      }
     ],
     cart: {}
   };
@@ -450,7 +629,7 @@ body.editing .btn-sync { display: inline-flex; align-items: center; }
       if (p.options.length > 1) {
         var t = el('div', 'tile tile-multi');
         t.setAttribute('data-pid', p.id);
-        t.appendChild(el('span', 'tile-name', p.name));
+        t.appendChild(el('span', 'tile-name', (p.emoji ? p.emoji + ' ' : '') + p.name));
         var opts = el('div', 'opts');
         p.options.forEach(function (o) {
           var key = p.id + ':' + o.id;
@@ -472,11 +651,16 @@ body.editing .btn-sync { display: inline-flex; align-items: center; }
         grid.appendChild(t);
       } else {
         var o1 = p.options[0], key1 = p.id + ':' + o1.id;
-        var w1 = el('div', 'tile' + ((state.cart[key1] || 0) > 0 && !editMode ? ' has-qty' : ''));
+        var w1 = el('div', 'tile');
         w1.setAttribute('data-pid', p.id);
         var b1 = el('button', 'tile-main');
         b1.type = 'button';
-        b1.appendChild(el('span', 'tile-name', p.name));
+        var top = el('span', 'tile-top');
+        var em = el('span', 'tile-emoji', p.emoji || '');
+        em.setAttribute('aria-hidden', 'true');
+        top.appendChild(em);
+        top.appendChild(el('span', 'tile-name', p.name));
+        b1.appendChild(top);
         var pr = el('span', 'tile-price', money(o1.price));
         if (o1.label) pr.appendChild(el('span', 'tile-unit', ' · ' + o1.label));
         if (o1.lot) pr.appendChild(el('span', 'tile-unit tile-lot', o1.lot.qty + ' pour ' + money(o1.lot.price)));
@@ -511,7 +695,7 @@ body.editing .btn-sync { display: inline-flex; align-items: center; }
     var items = cartLines();
     if (!items.length) lines.appendChild(el('div', 'none', 'Touchez un produit pour l’ajouter.'));
     items.forEach(function (l) {
-      var title = l.p.name + (l.p.options.length > 1 ? ' · ' + l.o.label : '');
+      var title = (l.p.emoji ? l.p.emoji + ' ' : '') + l.p.name + (l.p.options.length > 1 ? ' · ' + l.o.label : '');
       var row = el('div', 'line');
       var name = el('div', 'line-name', title);
       name.appendChild(el('span', 'line-sub', money(l.o.price) + ' × ' + l.q + (l.o.lot ? ' · ' + l.o.lot.qty + ' pour ' + money(l.o.lot.price) : '')));
@@ -629,6 +813,7 @@ body.editing .btn-sync { display: inline-flex; align-items: center; }
     var p = id ? findProduct(id) : null;
     $('formTitle').textContent = p ? 'Modifier le produit' : 'Nouveau produit';
     $('pName').value = p ? p.name : '';
+    $('pEmoji').value = p ? (p.emoji || '') : '';
     draft = p
       ? p.options.map(function (o) { return { id: o.id, label: o.label, priceText: priceText(o.price), lot: o.lot }; })
       : [{ id: 'o0', label: '', priceText: '' }];
@@ -650,6 +835,7 @@ body.editing .btn-sync { display: inline-flex; align-items: center; }
   $('prodForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var name = $('pName').value.trim();
+    var emoji = firstGrapheme($('pEmoji').value);
     if (!name) { $('formErr').textContent = 'Saisissez un nom de produit.'; return; }
     var lotIn = null;
     if (draft.length === 1) {
@@ -672,10 +858,10 @@ body.editing .btn-sync { display: inline-flex; align-items: center; }
     }
     if (editingId) {
       var p = findProduct(editingId);
-      p.name = name; p.options = opts;
+      p.name = name; p.emoji = emoji; p.options = opts;
       dropCartKeys(p.id, opts.map(function (o) { return o.id; }));
     } else {
-      state.products.push({ id: uid(), name: name, options: opts });
+      state.products.push({ id: uid(), name: name, emoji: emoji, options: opts });
     }
     touchCatalog(); hideSeedHint(); save(); closeSheet('formSheet'); renderAll();
   });
@@ -693,6 +879,13 @@ body.editing .btn-sync { display: inline-flex; align-items: center; }
     if (sv && typeof sv === 'object') for (var sk in sv) sync[sk] = sv[sk];
   } catch (e) {}
   function saveSync() { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch (e) {} }
+  function firstGrapheme(str) {
+    str = String(str || '').trim();
+    if (!str) return '';
+    try {
+      return new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(str)[Symbol.iterator]().next().value.segment;
+    } catch (e) { return Array.from(str)[0] || ''; }
+  }
   function touchCatalog() { state.updatedAt = Date.now(); }
   function catalogJSON() {
     if (!state.updatedAt) { touchCatalog(); save(); }
@@ -706,7 +899,7 @@ body.editing .btn-sync { display: inline-flex; align-items: center; }
   }
   function applyCatalog(d) {
     state.products = d.products.map(function (p) {
-      return { id: p.id, name: p.name, options: p.options.map(function (o) {
+      return { id: p.id, name: p.name, emoji: typeof p.emoji === 'string' ? p.emoji : '', options: p.options.map(function (o) {
         var n = { id: o.id, label: o.label || '', price: o.price };
         if (o.lot && o.lot.qty >= 2 && typeof o.lot.price === 'number') n.lot = { qty: o.lot.qty, price: o.lot.price };
         return n;

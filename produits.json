@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": 1796472168590,
+  "updatedAt": 1796472442841,
   "products": [
     {
       "id": "nem",
@@ -11,7 +11,8 @@
           "label": "",
           "price": 100
         }
-      ]
+      ],
+      "emoji": "🌯"
     },
     {
       "id": "samoussa",
@@ -22,7 +23,8 @@
           "label": "",
           "price": 120
         }
-      ]
+      ],
+      "emoji": "🥟"
     },
     {
       "id": "brochette",
@@ -33,7 +35,8 @@
           "label": "",
           "price": 140
         }
-      ]
+      ],
+      "emoji": "🍢"
     },
     {
       "id": "rouleau",
@@ -44,7 +47,8 @@
           "label": "",
           "price": 250
         }
-      ]
+      ],
+      "emoji": "🥬"
     },
     {
       "id": "ravioli",
@@ -59,7 +63,8 @@
             "price": 250
           }
         }
-      ]
+      ],
+      "emoji": "🥟"
     },
     {
       "id": "tempura",
@@ -70,7 +75,8 @@
           "label": "",
           "price": 80
         }
-      ]
+      ],
+      "emoji": "🍤"
     },
     {
       "id": "crevail",
@@ -81,7 +87,8 @@
           "label": "",
           "price": 90
         }
-      ]
+      ],
+      "emoji": "🦐"
     },
     {
       "id": "tamarin",
@@ -92,7 +99,8 @@
           "label": "pièce",
           "price": 100
         }
-      ]
+      ],
+      "emoji": "🍖"
     },
     {
       "id": "saute",
@@ -113,7 +121,8 @@
           "label": "Grand",
           "price": 670
         }
-      ]
+      ],
+      "emoji": "🍜"
     },
     {
       "id": "crepe",
@@ -124,7 +133,8 @@
           "label": "",
           "price": 80
         }
-      ]
+      ],
+      "emoji": "🥞"
     },
     {
       "id": "ailes",
@@ -135,7 +145,8 @@
           "label": "",
           "price": 200
         }
-      ]
+      ],
+      "emoji": "🍗"
     },
     {
       "id": "brioche",
@@ -146,7 +157,8 @@
           "label": "",
           "price": 220
         }
-      ]
+      ],
+      "emoji": "🍞"
     },
     {
       "id": "bobun",
@@ -157,7 +169,8 @@
           "label": "barquette",
           "price": 650
         }
-      ]
+      ],
+      "emoji": "🥗"
     },
     {
       "id": "porcg",
@@ -168,7 +181,8 @@
           "label": "",
           "price": 600
         }
-      ]
+      ],
+      "emoji": "🐷"
     },
     {
       "id": "boeufg",
@@ -179,7 +193,8 @@
           "label": "",
           "price": 600
         }
-      ]
+      ],
+      "emoji": "🐮"
     }
   ]
 }
